@@ -122,5 +122,12 @@ in alphabetical filename order, extracted from `PCD0570.img`.
 
 ## License
 
-Project code is GPL-2.0-only. Material inherited from pcdDecode retains its
-GPL-2.0-or-later grant. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The Go decoder as a whole is distributed under GPL-2.0-only. The upstream C++
+reference and material inherited from pcdDecode retain their original
+GPL-2.0-or-later grant. See [LICENSE](LICENSE) for the GPLv2 text and
+[NOTICE](NOTICE) for upstream attribution and adaptation details.
+
+For any binary release, include `LICENSE` and `NOTICE` and provide the complete
+corresponding source for that exact build, including any scripts used to
+compile or install it. For downloadable binaries, make the corresponding
+source available alongside them.

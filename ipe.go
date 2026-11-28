@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright 2009-2022 Sandy McGuffog and Contributors (inherited portions).
+// Adapted 64Base index parsing and sequence grouping from pcdDecode 1.0.17 on 2026-11-28.
+// The inherited portions retain their GPL-2.0-or-later grant. See NOTICE.
 
 package pcd
 
