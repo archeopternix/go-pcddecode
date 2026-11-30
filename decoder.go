@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-// Package pcd decodes Kodak Photo CD Image Paks and Pro Photo CD extensions.
 package pcd
 
 import (
