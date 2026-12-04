@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 Andreas Eisner (original Go contributions).
 // Copyright 2009-2022 Sandy McGuffog and Contributors (inherited portions).
 // Adapted RGB conversion from pcdDecode 1.0.17 on 2026-11-28.
 // The inherited portions retain their GPL-2.0-or-later grant. See NOTICE.

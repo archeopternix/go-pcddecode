@@ -1,10 +1,8 @@
 # Photo CD format reference
 
-These notes describe the format handled by the Go decoder, based on Sandy
-McGuffog and contributors' pcdDecode v1.0.17 (April 2022). Run `go doc .` for
-the package API and decoding behavior.
-[Upstream header](pcdDecode.h) · [Upstream source](pcdDecode.cpp) ·
-[Provenance and license notices](../NOTICE)
+These notes describe the format handled by the Go decoder. Run `go doc .`
+for the package API and decoding behavior. See [NOTICE](../NOTICE) for
+provenance and license notices.
 
 ## Image Pak layout
 
@@ -17,7 +15,7 @@ In that record, byte 2 encodes orientation in bits 0–1, maximum internal
 resolution in bits 2–3, IPE availability in bit 4, and compression class
 minus one in bits 5–6. The 4Base and 16Base stop sectors are stored at byte
 offsets 3 and 5 as 16-bit values. Byte 9 holds the interleave ratio.
-[Reference structures](pcdDecode.cpp#L202) · [Reference parser](pcdDecode.cpp#L3372)
+[Go header parser](../header.go)
 
 | Native level | Unoriented luma dimensions | Data sector | Huffman table sector |
 | --- | --- | --- | --- |
@@ -33,7 +31,7 @@ C1 and one C2 row of width W/2. IPI scan and modification times are stored
 as Unix seconds. Scanner pixel size uses four BCD digits in two bytes, with
 two digits after the decimal point. SBA metadata begins with an `SBA`
 signature.
-[Reference base reader](pcdDecode.cpp#L2441) · [Reference metadata](pcdDecode.cpp#L2695)
+[Go base reader](../base.go) · [Go metadata parser](../metadata.go)
 
 ## Huffman tables and residual headers
 
@@ -56,7 +54,7 @@ chroma, the decoder divides the stored row index by two. The nominal luma
 height is the end marker for an internal level. In 64Base, the plane flags
 decode to 0, 2, and 4, and chroma rows are already expressed in chroma
 coordinates.
-[Reference Huffman parser](pcdDecode.cpp#L1648) · [Reference residual reader](pcdDecode.cpp#L1833)
+[Go Huffman parser](../huffman.go) · [Go residual decoder](../bitreader.go)
 
 ## 64Base index records
 
@@ -78,7 +76,7 @@ tables. Counts and multibyte values are big-endian.
 
 The descriptor's horizontal offset is in luma pixels. The decoder halves it
 for chroma and places residuals using the row and sequence coordinates.
-[Reference IPE parser](pcdDecode.cpp#L3156)
+[Go IPE parser](../ipe.go)
 
 ## Color and orientation
 
@@ -98,7 +96,7 @@ Monochrome conversion uses zero chroma terms. Processed RGB uses the
 linearization table. D50 adaptation uses the matrix rows `(5930, -143, 393)`,
 `(-176, 6268, 131)`, and `(76, -128, 8256)` with a 13-bit right shift.
 sRGB then uses the CCIR 709 to sRGB table before the final 8-bit or 16-bit
-output lookup. [Reference RGB conversion](pcdDecode.cpp#L2324)
+output lookup. [Go RGB conversion](../color.go)
 
 | Orientation code | Destination of source pixel `(x, y)` | Output dimensions |
 | --- | --- | --- |
@@ -111,7 +109,7 @@ output lookup. [Reference RGB conversion](pcdDecode.cpp#L2324)
 
 On Windows with Go 1.27 and `CGO_ENABLED=0`, `go vet ./...` passed.
 `go build ./...` passed for `windows/amd64`, `linux/amd64`, `linux/386`,
-and `darwin/arm64`. The reference buffers came from the supplied
+and `darwin/arm64`. The reference buffers came from
 pcdDecode v1.0.17, built with `g++ -O2 -std=c++11 -DmNoPThreads` and
 configured for Kodak bilinear interpolation.
 

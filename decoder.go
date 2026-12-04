@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 Andreas Eisner.
 
 package pcd
 
@@ -79,7 +80,8 @@ type Source struct {
 }
 
 // Metadata describes the main image header. Unknown text is empty and
-// unspecified dates are zero. Unknown film codes yield zero FTN, PC and GC.
+// unspecified dates are zero. A valid SBA block supplies FilmTermNumber even
+// if the film is unknown. Unknown films have zero ProductCode and GenerationCode.
 // A known film with an unspecified generation has GenerationCode -1.
 type Metadata struct {
 	SpecificationVersion string
@@ -276,6 +278,8 @@ func decode(ctx context.Context, source Source, opts Options, imagePath string) 
 				return nil, err
 			}
 			warnings.add(fmt.Sprintf("%v (falling back to %s)", err, level))
+		} else if ipe == nil && (opts.Resolution == SixtyFourBase || h.metadata.IPEAdvertised) {
+			warnings.add(fmt.Sprintf("pcd: 64Base IPE companion missing (falling back to %s)", level))
 		}
 	}
 

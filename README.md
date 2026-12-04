@@ -39,13 +39,15 @@ func main() {
 
 Zero options select the highest available native level, 16-bit sRGB D65,
 and recovery with warnings. The result reports the actual decoded resolution
-and includes the oriented image.
+and includes the oriented image. If no 64Base companion is found, the result
+warns when the header advertises IPE or 64Base was explicitly requested.
 
 ## Metadata APIs
 
 - `ReadMetadata(reader)` returns typed header metadata, including the original
   orientation code, scanner and film information, and the advertised internal
-  resolution.
+  resolution. It preserves the film term number from a valid SBA block even
+  when the film is unknown.
 - `DecodeConfig(reader)` returns the oriented dimensions of the advertised
   internal level and the default `color.NRGBA64Model`.
 
@@ -57,13 +59,10 @@ recorded compatibility results are available in the format reference.
 
 ## License
 
-The Go decoder as a whole is distributed under GPL-2.0-only. Sandy McGuffog
-wrote the original C++ pcdDecode. This project is a new Go implementation
-based on that reference, with its own reader and filesystem APIs, typed
-metadata, and checked decoding pipeline. It adapts selected routines and
-lookup tables from pcdDecode v1.0.17. The upstream C++ source and inherited
-material retain their original GPL-2.0-or-later grant.
-[Upstream reference](docs/pcdDecode.h) · [LICENSE](LICENSE) · [NOTICE](NOTICE)
+Andreas Eisner wrote the Go implementation. The decoder as a whole is
+distributed under GPL-2.0-only. Inherited code and lookup tables retain
+their original GPL-2.0-or-later grant. See
+[LICENSE](LICENSE) for the license text and [NOTICE](NOTICE) for attribution.
 
 For any binary release, include `LICENSE` and `NOTICE` and provide the complete
 corresponding source for that exact build, including any scripts used to

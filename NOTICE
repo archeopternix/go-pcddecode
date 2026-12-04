@@ -1,18 +1,17 @@
 go-pcddecode
 
+Copyright (C) 2026 Andreas Eisner for the original Go implementation.
+
 The Go decoder as a whole is distributed under the GNU General Public License,
 version 2 only (GPL-2.0-only). The full GPLv2 text is in LICENSE.
 
-The supplied source files docs/pcdDecode.cpp and docs/pcdDecode.h are from
-pcdDecode v1.0.17, released in April 2022.
+The Go implementation used pcdDecode v1.0.17, released in April 2022, as a
+technical reference. The adaptations listed below retain the upstream notice.
+Copyright (C) 2009-2022 Sandy McGuffog and Contributors (inherited material).
 
-Copyright (C) 2009-2022 Sandy McGuffog and Contributors.
-Original author and project lead Sandy McGuffog.
-Upstream project https://sourceforge.net/projects/pcdtojpeg/
-
-The upstream C++ reference and inherited portions of the Go source retain
-their original grant under version 2 of the GNU General Public License or, at
-the recipient's option, any later version (GPL-2.0-or-later).
+The inherited portions of the Go source retain their original grant under
+version 2 of the GNU General Public License or, at the recipient's option,
+any later version (GPL-2.0-or-later).
 The upstream notices also acknowledge Hadmut Danisch for his Photo CD format
 research and Ted Felix for samples, documentation, and early validation.
 
@@ -20,7 +19,7 @@ Changes made on 2026-11-28 include a native Go implementation of the decoder,
 independent call state, checked I/O and residual coverage, context cancellation,
 typed metadata, and confined IPE discovery.
 
-The Go port includes the following adaptations from pcdDecode v1.0.17.
+The Go implementation includes the following upstream adaptations.
 
 - bitreader.go and huffman.go contain Huffman synchronization, decoding, and
   sequence recovery logic.

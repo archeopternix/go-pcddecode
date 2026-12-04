@@ -6,7 +6,7 @@ Date: 2026-12-04 | Target: `pcd_decode_go` | Status: reverse-engineered engineer
 
 This document describes still-image PCD decoding, including the professional 64Base IPE extension. It does not specify the optical disc filesystem, audio, authoring, overview albums, or every reserved field. It is based principally on the user-supplied pcdDecode v1.0.17 sources (Sandy McGuffog and contributors, copyright 2009–2022, GPL-2.0-or-later). Those sources allow commercial and non-commercial use under their license. Preserve copyright notices and provide corresponding source when distributing GPL-derived binaries as required by GPLv2. For incorporation into the GPL-2.0-only project, distribute this derived technical reference under GPL-2.0-only, subject to the original notices. No claim is made to ownership of Kodak's format or original specification.
 
-Source labels: **P** = supplied `pcdDecode.cpp`; **H** = `pcdDecode.h`; **M** = `main.cpp`; **E** = ExifTool PhotoCD.pm 1.03, used only for factual metadata corroboration. **R** = recommended new implementation rule, not a documented format requirement. Line numbers refer to the supplied files. No restricted AHD code, noncommercial hpcdtoppm code, Kodak manual text, or unverified gopcd code is incorporated. ImageMagick is an additional commercially usable reference, not a source of copied implementation code; its license must be separately reviewed before any incorporation into GPLv2-only software. Public availability of the Beige Book does not establish reuse permission.
+See the [source ledger](15-source-ledger.md) for source labels and checksums. Line numbers refer to the editions listed there. **R** identifies a recommended implementation rule. ExifTool corroborates factual metadata. No restricted AHD code, noncommercial hpcdtoppm code, Kodak manual text, or unverified gopcd code is incorporated. ImageMagick is an additional commercially usable reference, not a source of copied implementation code; its license must be separately reviewed before any incorporation into GPLv2-only software. Public availability of the Beige Book does not establish reuse permission.
 
 ## 2. Data representation and resolution hierarchy
 
@@ -235,10 +235,10 @@ Compare decoded Y/C1/C2 planes and oriented RGB8/RGB16 values with pcdDecode usi
 
 ## 15. Source ledger
 
-- P: `pcdDecode.cpp`, v1.0.17, SHA256 `cc885f208f4b7612cfe311bba3bd3e4fe6c4a09df1ef42e5d9ebda9eb1f6e8e8`.
-- H: `pcdDecode.h`, SHA256 `23481080d9e29a60fe86fb27af8b073c328be680db7df007692b29d0ad1cde6a`.
+- P: Upstream C++ implementation, v1.0.17, SHA256 `cc885f208f4b7612cfe311bba3bd3e4fe6c4a09df1ef42e5d9ebda9eb1f6e8e8`.
+- H: Upstream C++ header, v1.0.17, SHA256 `23481080d9e29a60fe86fb27af8b073c328be680db7df007692b29d0ad1cde6a`.
 - M: `main.cpp`, SHA256 `5581b3b00453a4d90b88f25c6e580ba44320f52f87deb7cb261d720349138ccd`. Only IPE discovery examined; HP ICC payload not incorporated.
-- Upstream: https://sourceforge.net/projects/pcdtojpeg/ ; https://pcdtojpeg.sourceforge.io/Library.html ; GPL terms https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html .
+- [GPL version 2 terms](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html).
 - E: https://raw.githubusercontent.com/exiftool/exiftool/master/lib/Image/ExifTool/PhotoCD.pm ; licensing https://metacpan.org/release/EXIFTOOL/Image-ExifTool-13.36/view/lib/Image/ExifTool/PhotoCD.pm . Metadata factual corroboration, not independent evidence for all fields (E references P).
 - Additional reference, not incorporated: https://android.googlesource.com/platform/external/ImageMagick/+/refs/heads/android13-qpr2-s5-release/coders/pcd.c ; https://imagemagick.org/script/license.php .
 

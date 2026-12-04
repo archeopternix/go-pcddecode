@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright 2009-2022 Sandy McGuffog and Contributors.
-// Adapted from pcdDecode 1.0.17 on 2026-11-28. See NOTICE.
+// Copyright (C) 2026 Andreas Eisner (Go lookup implementation).
+// Copyright 2009-2022 Sandy McGuffog and Contributors (film-term table).
+// Table adapted from pcdDecode 1.0.17 on 2026-11-28. See NOTICE.
 
 package pcd
 

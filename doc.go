@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 Andreas Eisner.
 
 // Package pcd decodes Kodak Photo CD Image Paks and Pro Photo CD 64Base
 // extensions into Go images and typed metadata.
@@ -43,9 +44,10 @@
 // dimensions of the advertised internal level and [image/color.NRGBA64Model].
 // [Metadata] preserves the original orientation code and includes scanner,
 // media, film, and SBA information. Present timestamps are UTC. Unknown text
-// is empty and unspecified timestamps are zero. Film term, product, and
-// generation codes are zero for absent or unknown films. A known film can have
-// a generation code of -1 when its generation is unspecified.
+// is empty and unspecified timestamps are zero. The film term number is
+// preserved when present in a valid SBA block. Product and generation codes
+// are zero for unknown films. A known film can have a generation code of -1
+// when its generation is unspecified.
 //
 // # 64Base companions
 //
@@ -55,6 +57,8 @@
 // a confined filesystem root and rejects symlink entries where exposed by the
 // filesystem. With [Decode], the supplied filesystem controls path and file
 // type resolution. The IPE flag in the main image header is advisory.
+// When decoding falls back because there is no companion, it warns if the
+// header advertises IPE or the caller requested [SixtyFourBase].
 //
 // A 64Base result requires a complete 16Base image and complete coverage in
 // each active IPE layer. A color image with a single IPE layer uses chroma
