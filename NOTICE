@@ -1,4 +1,4 @@
-pcd_decode_go
+go-pcddecode
 
 The Go decoder as a whole is distributed under the GNU General Public License,
 version 2 only (GPL-2.0-only). The full GPLv2 text is in LICENSE.

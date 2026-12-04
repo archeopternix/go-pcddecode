@@ -1,0 +1,8 @@
+# 1. Scope, provenance and reuse
+
+This document describes still-image PCD decoding, including the professional 64Base IPE extension. It does not specify the optical disc filesystem, audio, authoring, overview albums, or every reserved field. It is based principally on the user-supplied pcdDecode v1.0.17 sources (Sandy McGuffog and contributors, copyright 2009–2022, GPL-2.0-or-later). Those sources allow commercial and non-commercial use under their license. Preserve copyright notices and provide corresponding source when distributing GPL-derived binaries as required by GPLv2. For incorporation into the GPL-2.0-only project, distribute this derived technical reference under GPL-2.0-only, subject to the original notices. No claim is made to ownership of Kodak's format or original specification.
+
+Source labels: **P** = supplied `pcdDecode.cpp`; **H** = `pcdDecode.h`; **M** = `main.cpp`; **E** = ExifTool PhotoCD.pm 1.03, used only for factual metadata corroboration. **R** = recommended new implementation rule, not a documented format requirement. Line numbers refer to the supplied files. No restricted AHD code, noncommercial hpcdtoppm code, Kodak manual text, or unverified gopcd code is incorporated. ImageMagick is an additional commercially usable reference, not a source of copied implementation code; its license must be separately reviewed before any incorporation into GPLv2-only software. Public availability of the Beige Book does not establish reuse permission.
+
+---
+Part of Kodak Photo CD Open Format Reference v1.0. Derived from pcdDecode v1.0.17, copyright 2009–2022 Sandy McGuffog and contributors. SPDX-License-Identifier: GPL-2.0-only. See [source ledger](15-source-ledger.md) and [license](LICENSE). Section numbers refer to the full reference.

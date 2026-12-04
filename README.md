@@ -1,4 +1,4 @@
-# pcd_decode_go
+# go-pcddecode
 
 A dependency-free Go 1.27 library for reading Kodak Photo CD Image Paks and
 Pro Photo CD 64Base extensions. It returns standard Go images and typed
@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/archeopternix/pcd_decode_go"
+	"github.com/archeopternix/go-pcddecode"
 )
 
 func main() {

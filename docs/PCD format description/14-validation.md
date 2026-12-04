@@ -1,0 +1,6 @@
+# 14. Validation and acceptance
+
+Compare decoded Y/C1/C2 planes and oriented RGB8/RGB16 values with pcdDecode using identical settings. Use uncompressed RGB buffers, not JPEG exports. Fixtures: every resolution; all four rotations; color and B&W; all four compression classes; saturated colors and highlights; corrupted/truncated HCT and ICD; missing/split IPE; last row, long sequences, T-Max; mixed case filenames and invalid paths. Record SHA-256 of fixture and decoder source, dimensions, chosen level, warnings, and max/mean channel difference. Require exact agreement for deterministic integer reconstruction on supported valid files; investigate color differences rather than adopting arbitrary tolerances. Synthetic fixtures may be built from sections 6–9, but actual scanner-authored files are essential. No real PCD images were supplied for this analysis; no pixel validation performed. Fixture redistribution rights must be separately checked.
+
+---
+Part of Kodak Photo CD Open Format Reference v1.0. Derived from pcdDecode v1.0.17, copyright 2009–2022 Sandy McGuffog and contributors. SPDX-License-Identifier: GPL-2.0-only. See [source ledger](15-source-ledger.md) and [license](LICENSE). Section numbers refer to the full reference.
