@@ -36,6 +36,19 @@
 // derived from PhotoYCC before linearization. Both are sample containers. [D50]
 // applies the reference adaptation to [SRGB] and [LinearRGB]. Callers should
 // identify that output as D50. The combination of D50 and RawRGB is invalid.
+//
+// [Options.SourceProfile] defaults to the built-in renderer. [ProfileAuto]
+// uses the source metadata to suggest a profile to [TransformProvider].
+// The provider checks compatibility and returns a per-image [RowTransform].
+// RawRGB cannot be combined with a source profile. [Result.Conversion]
+// identifies the effective renderer after any fallback. A failed row
+// restarts standard rendering for the entire image.
+//
+// [Options.Extended] retains an oriented [FloatRGB] buffer before optional
+// decoder highlight processing. Check its Space after fallback. Standard
+// rendering retains raw index units. Profile rendering retains the provider's
+// output. [HighlightExperimental] affects the integer image only and requires
+// explicit opt-in from a profile via [ProfileReporter].
 // Black-and-white media are detected from the image header. [Options.Monochrome]
 // also lets callers force grayscale processing.
 //

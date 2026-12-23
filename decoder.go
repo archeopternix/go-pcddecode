@@ -65,12 +65,16 @@ const (
 // Options controls decoding. The zero value selects automatic resolution,
 // 16-bit sRGB D65, and recovery with warnings.
 type Options struct {
-	Resolution   Resolution // Maximum native resolution
-	ColorSpace   ColorSpace
-	BitDepth     BitDepth
-	WhiteBalance WhiteBalance
-	Monochrome   bool // Force grayscale in addition to automatic detection
-	Strict       bool // Require complete data and any explicitly requested level
+	Resolution    Resolution // Maximum native resolution
+	ColorSpace    ColorSpace
+	BitDepth      BitDepth
+	WhiteBalance  WhiteBalance
+	Monochrome    bool               // Force grayscale in addition to automatic detection
+	Strict        bool               // Require complete data and any explicitly requested level
+	SourceProfile Profile            // Empty or ProfileStandard uses the built-in conversion
+	Transforms    *TransformProvider `json:"-"` // Runtime only, reattach after loading options
+	Highlights    HighlightMode      // Zero preserves the original rendering
+	Extended      bool               // Also retain oriented floating-point RGB in Result.Extended
 }
 
 // Source provides the main image and, optionally, its 64Base extension.
@@ -91,6 +95,8 @@ type Metadata struct {
 	Medium               string
 	ProductIdentity      string
 	Film                 string
+	FilmFamily           FilmFamily
+	RecommendedProfile   Profile
 	FilmTermNumber       int
 	ProductCode          int
 	GenerationCode       int
@@ -125,6 +131,8 @@ type Result struct {
 	BitDepth     BitDepth
 	WhiteBalance WhiteBalance
 	Warnings     []string
+	Conversion   Conversion
+	Extended     *FloatRGB
 }
 
 var (
@@ -184,9 +192,9 @@ func decode(ctx context.Context, source Source, opts Options, imagePath string) 
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if opts.Resolution > SixtyFourBase || opts.ColorSpace > RawRGB || opts.WhiteBalance > D50 ||
+	if opts.Highlights > HighlightExperimental || opts.Resolution > SixtyFourBase || opts.ColorSpace > RawRGB || opts.WhiteBalance > D50 ||
 		(opts.BitDepth != DepthDefault && opts.BitDepth != Depth8 && opts.BitDepth != Depth16) ||
-		(opts.ColorSpace == RawRGB && opts.WhiteBalance == D50) {
+		(opts.ColorSpace == RawRGB && (opts.WhiteBalance == D50 || opts.SourceProfile.enabled())) {
 		return nil, fmt.Errorf("pcd: invalid options: %+v", opts)
 	}
 	if opts.BitDepth == DepthDefault {
@@ -286,18 +294,19 @@ func decode(ctx context.Context, source Source, opts Options, imagePath string) 
 	if opts.Strict && opts.Resolution != Auto && level < target {
 		return nil, fmt.Errorf("pcd: %w: requested %s, available %s", ErrUnavailableResolution, target, level)
 	}
-	img, err := convertRGB(ctx, samples, h.metadata.Orientation, opts)
+	result := &Result{
+		Metadata: h.metadata, Resolution: level,
+		ColorSpace: opts.ColorSpace, BitDepth: opts.BitDepth, WhiteBalance: opts.WhiteBalance,
+	}
+	err = convertRGB(ctx, samples, opts, result, &warnings)
 	if err != nil {
 		return nil, err
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	return &Result{
-		Image: img, Metadata: h.metadata, Resolution: level,
-		ColorSpace: opts.ColorSpace, BitDepth: opts.BitDepth, WhiteBalance: opts.WhiteBalance,
-		Warnings: warnings.finish(),
-	}, nil
+	result.Warnings = warnings.finish()
+	return result, nil
 }
 
 func dimensions(level Resolution) (int, int) {

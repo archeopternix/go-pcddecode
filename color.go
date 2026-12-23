@@ -8,34 +8,46 @@ package pcd
 
 import (
 	"context"
+	"fmt"
 	"image"
+	"math"
 )
 
 const maxColorIndex = 1388
 
-func convertRGB(ctx context.Context, p planes, orientation int, opts Options) (image.Image, error) {
+// FloatRGB stores oriented, tightly packed RGB triples in row-major order.
+// Bounds match Result.Image. RawRGB uses unclipped reference index units
+// (nominally 0..1388) before linearization or white adaptation. For a source
+// transform, Space and Result.WhiteBalance describe the output, with 1 at
+// reference white. Neither representation is clamped to its nominal range.
+type FloatRGB struct {
+	Space ColorSpace
+	Pix   []float32
+}
+
+func convertRGB(ctx context.Context, p planes, opts Options, result *Result, warnings *warningList) error {
+	orientation := result.Metadata.Orientation
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return err
 	}
 	for i := 1; i < len(p.pixels) && p.pixels[i] != nil; i++ {
 		chroma, err := interpolate(ctx, p.pixels[i], nil, p.w/2, p.h/2)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		p.pixels[i] = chroma
 	}
 	w, h := orientedSize(p.w, p.h, orientation)
 	rect := image.Rect(0, 0, w, h)
-	var result image.Image
 	var pix []byte
 	bytesPerPixel := 4
 	if opts.BitDepth == Depth16 {
 		out := image.NewNRGBA64(rect)
-		result, pix = out, out.Pix
+		result.Image, pix = out, out.Pix
 		bytesPerPixel = 8
 	} else {
 		out := image.NewNRGBA(rect)
-		result, pix = out, out.Pix
+		result.Image, pix = out, out.Pix
 	}
 
 	// Walk the source in row order and step directly through the oriented image.
@@ -49,9 +61,34 @@ func convertRGB(ctx context.Context, p planes, orientation int, opts Options) (i
 	case 3:
 		start, dx, dy = (p.h-1)*bytesPerPixel, stride, -bytesPerPixel
 	}
+	if opts.Extended {
+		result.Extended = &FloatRGB{Space: RawRGB, Pix: make([]float32, 3*w*h)}
+	}
+	c := &result.Conversion
+	if tr := c.resolve(ctx, opts, result.Metadata, p.pixels[1] == nil, warnings); tr != nil {
+		c.configureHighlights(opts.Highlights, tr)
+		err := renderProfile(ctx, tr, p, pix, bytesPerPixel, start, dx, dy, result.Extended, c.Highlights.Applied)
+		if err == nil {
+			if result.Extended != nil {
+				result.Extended.Space = opts.ColorSpace
+			}
+			return nil
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		reason := fmt.Sprintf("%s: %v", c.Effective, err)
+		if c.FallbackReason != "" {
+			reason = c.FallbackReason + ", " + reason
+		}
+		c.Effective = ProfileStandard
+		c.fallback(reason, warnings)
+		// Overwrite both outputs from row zero using the original planes.
+	}
+	c.configureHighlights(opts.Highlights, nil)
 	for y := 0; y < p.h; y++ {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return err
 		}
 		dest := start + y*dy
 		for x := 0; x < p.w; x++ {
@@ -61,6 +98,20 @@ func convertRGB(ctx context.Context, p planes, orientation int, opts Options) (i
 			if p.pixels[1] != nil {
 				c1 = (int(p.pixels[1][i]) - 156) * 9085
 				c2 = (int(p.pixels[2][i]) - 137) * 7461
+			}
+			if result.Extended != nil || opts.Highlights == HighlightExperimental {
+				raw := rawSamples(l, c1, c2)
+				if f := result.Extended; f != nil {
+					j := 3 * (dest / bytesPerPixel)
+					for k, v := range raw {
+						f.Pix[j+k] = float32(v)
+					}
+				}
+				if opts.Highlights == HighlightExperimental {
+					writeRGB(pix[dest:dest+bytesPerPixel], developHighlights(raw, opts))
+					dest += dx
+					continue
+				}
 			}
 			r := colorIndex((l + c2) >> 10)
 			g := colorIndex((l >> 10) - c1/5278 - c2/2012)
@@ -88,7 +139,50 @@ func convertRGB(ctx context.Context, p planes, orientation int, opts Options) (i
 			dest += dx
 		}
 	}
-	return result, nil
+	return nil
+}
+
+func renderProfile(ctx context.Context, tr RowTransform, p planes, pix []byte, bpp, start, dx, dy int, extended *FloatRGB, mode HighlightMode) error {
+	defer tr.Close()
+	row := make([]float32, 3*p.w)
+	// Keep reconstructed planes pristine for a full restart even if an
+	// external transform uses its input as scratch space.
+	input := make([]byte, 3*p.w)
+	luma, c1, c2 := input[:p.w:p.w], input[p.w:2*p.w:2*p.w], input[2*p.w:]
+	for y := 0; y < p.h; y++ {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		a, b := y*p.w, (y+1)*p.w
+		for i := range row {
+			row[i] = float32(math.NaN())
+		}
+		copy(luma, p.pixels[0][a:b])
+		copy(c1, p.pixels[1][a:b])
+		copy(c2, p.pixels[2][a:b])
+		if err := tr.TransformRow(ctx, luma, c1, c2, row); err != nil {
+			return fmt.Errorf("row %d: %w", y, err)
+		}
+		dest := start + y*dy
+		for x := 0; x < p.w; x++ {
+			rgb := row[3*x : 3*x+3]
+			if extended != nil {
+				copy(extended.Pix[3*(dest/bpp):], rgb)
+			}
+			values := [3]float64{float64(rgb[0]), float64(rgb[1]), float64(rgb[2])}
+			for _, v := range values {
+				if math.IsNaN(v) || math.IsInf(v, 0) {
+					return fmt.Errorf("non-finite sample at (%d,%d)", x, y)
+				}
+			}
+			if mode == HighlightExperimental {
+				values = shoulder(values)
+			}
+			writeRGB(pix[dest:dest+bpp], values)
+			dest += dx
+		}
+	}
+	return nil
 }
 
 func colorIndex(v int) int {

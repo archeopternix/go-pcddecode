@@ -63,6 +63,7 @@ func parseMetadata(ipi []byte, warnings *warningList) Metadata {
 	if m.CopyrightStatus == 1 {
 		m.CopyrightFile = metadataText(ipi[332:344], 3, "copyright file", warnings)
 	}
+	m.FilmFamily, m.RecommendedProfile = classifyFilm(m)
 	return m
 }
 
